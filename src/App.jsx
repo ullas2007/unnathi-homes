@@ -4,6 +4,7 @@ import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import About from "./pages/About";
 import Services from "./pages/Services";
+import Packages from "./pages/Packages";
 import Projects from "./pages/Projects";
 import Gallery from "./pages/Gallery";
 import Testimonials from "./pages/Testimonials";
@@ -15,6 +16,7 @@ const TITLES = {
   "/": "Unnathi Homes — We Build Your Dreams",
   "/about": "About Us — Unnathi Homes",
   "/services": "Services — Unnathi Homes",
+  "/packages": "Packages — Unnathi Homes",
   "/projects": "Projects — Unnathi Homes",
   "/gallery": "Gallery — Unnathi Homes",
   "/testimonials": "Testimonials — Unnathi Homes",
@@ -40,6 +42,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/services" element={<Services />} />
+          <Route path="/packages" element={<Packages />} />
           <Route path="/projects" element={<Projects />} />
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/testimonials" element={<Testimonials />} />

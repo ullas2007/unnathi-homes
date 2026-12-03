@@ -39,6 +39,7 @@ function Navbar() {
         <NavLink to="/" end className={({ isActive }) => (isActive ? "active" : "")}>Home</NavLink>
         <NavLink to="/about" className={({ isActive }) => (isActive ? "active" : "")}>About Us</NavLink>
         <NavLink to="/services" className={({ isActive }) => (isActive ? "active" : "")}>Services</NavLink>
+        <NavLink to="/packages" className={({ isActive }) => (isActive ? "active" : "")}>Packages</NavLink>
         <NavLink to="/projects" className={({ isActive }) => (isActive ? "active" : "")}>Projects</NavLink>
         <NavLink to="/gallery" className={({ isActive }) => (isActive ? "active" : "")}>Gallery</NavLink>
         <NavLink to="/testimonials" className={({ isActive }) => (isActive ? "active" : "")}>Testimonials</NavLink>
