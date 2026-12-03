@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "../supabaseClient";
 import { loadSiteContent, saveSiteContent, parseList } from "../siteContent";
 
-// Edit options for the builder: homepage text, review words, gallery
-// photos and projects (add, edit or remove). Every section has a live
-// preview that updates as you type, before anything is saved, so the
-// builder can see exactly how the change will look.
+// Edit options for the builder: homepage text, reviews (add, edit or
+// remove), gallery photos (add, edit captions or remove) and projects
+// (add, edit or remove). Every section has a live preview that updates
+// as you type, before anything is saved, so the builder can see
+// exactly how the change will look.
 // Everything is stored in Supabase (table "site_content" for text,
 // bucket "site-images" for photos), so the website updates as soon as
 // it is saved here. Until the table and bucket are set up in Supabase,
@@ -63,6 +64,12 @@ const BLANK_PROJECT = {
   slab: "",
 };
 
+const BLANK_REVIEW = {
+  name: "",
+  place: "",
+  text: "",
+};
+
 const MAX_PHOTO_MB = 5;
 
 async function uploadPhoto(file, folder) {
@@ -89,6 +96,7 @@ function SiteEditor() {
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const galleryInputRef = useRef(null);
 
   useEffect(() => {
     loadSiteContent().then(({ content, error }) => {
@@ -119,14 +127,19 @@ function SiteEditor() {
   async function saveText() {
     setSaving(true);
     setNotice("");
+    const cleanReviews = reviews.filter(
+      (r) => (r.name || "").trim() !== "" || (r.text || "").trim() !== ""
+    );
+    const reviewList = cleanReviews.length > 0 ? cleanReviews : DEFAULT_REVIEWS;
     const e1 = await saveSiteContent("home_hero_heading", heroHeading.trim());
     const e2 = await saveSiteContent("home_hero_subtext", heroSubtext.trim());
-    const e3 = await saveSiteContent("reviews", JSON.stringify(reviews));
+    const e3 = await saveSiteContent("reviews", JSON.stringify(reviewList));
     setSaving(false);
     if (e1 || e2 || e3) {
       setNotice("Could not save: " + (e1 || e2 || e3).message);
       return;
     }
+    setReviews(reviewList);
     setNotice("Saved. The website now shows the new text.");
   }
 
@@ -246,6 +259,12 @@ function SiteEditor() {
               Their words
               <textarea value={review.text} onChange={(e) => updateReview(i, "text", e.target.value)} />
             </label>
+            <button
+              type="button"
+              onClick={() => setReviews((list) => list.filter((_, j) => j !== i))}
+            >
+              Remove this review
+            </button>
           </div>
         ))}
         <p className="editor-preview-label">Preview</p>
@@ -263,9 +282,14 @@ function SiteEditor() {
             ))}
           </div>
         </div>
-        <button type="button" onClick={saveText} disabled={saving}>
-          {saving ? "Saving..." : "Save text"}
-        </button>
+        <div>
+          <button type="button" onClick={() => setReviews((list) => [...list, { ...BLANK_REVIEW }])}>
+            Add review
+          </button>{" "}
+          <button type="button" onClick={saveText} disabled={saving}>
+            {saving ? "Saving..." : "Save text"}
+          </button>
+        </div>
       </div>
 
       <div className="editor-block">
@@ -287,10 +311,21 @@ function SiteEditor() {
             </button>
           </div>
         ))}
-        <label>
-          Upload a new photo (under 5 MB)
-          <input type="file" accept="image/*" onChange={handleGalleryUpload} disabled={uploading} />
-        </label>
+        <button
+          type="button"
+          onClick={() => galleryInputRef.current && galleryInputRef.current.click()}
+          disabled={uploading}
+        >
+          {uploading ? "Uploading..." : "Add photo"}
+        </button>
+        <input
+          ref={galleryInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleGalleryUpload}
+          disabled={uploading}
+          style={{ display: "none" }}
+        />
         <p className="editor-preview-label">Preview</p>
         <div className="editor-preview">
           <div className="gallery-grid">
