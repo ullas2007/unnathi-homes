@@ -78,16 +78,58 @@ form textarea:focus {
   margin-top: 1.25rem;
 }
 
-.review-avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
+/* Inner pages: tighter sections. Every section had 100px top and bottom
+   padding, which left big empty gaps after headings. Home's own sections
+   (hero, photos, process, cta) are excluded, so Home stays as it is. */
+main > div > section:not(.hero-full):not(.photos):not(.process):not(.cta) {
+  padding: 2.5rem 24px;
+}
+
+/* Packages page: aligned card text and selectable cards. */
+.package-card {
+  cursor: pointer;
+}
+
+.package-price {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #1b2a8c;
+  margin: 0.5rem 1.25rem 0;
+}
+
+.package-price span {
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.package-list {
+  list-style: none;
+  margin: 0 1.25rem 1.25rem;
+  padding: 0;
+}
+
+.package-list li {
+  margin-bottom: 0.35rem;
+}
+
+.package-badge {
   background: #1b2a8c;
   color: #ffffff;
-  font-weight: 700;
-  font-size: 1.1rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
 }
+
+.package-selected {
+  border: 2px solid #1b2a8c;
+  background: #f2f5ff;
+}
+
+.package-selected-badge {
+  background: #15803d;
+  color: #ffffff;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
