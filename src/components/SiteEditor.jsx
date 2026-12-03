@@ -3,9 +3,9 @@ import { supabase } from "../supabaseClient";
 import { loadSiteContent, saveSiteContent, parseList } from "../siteContent";
 
 // Edit options for the builder: homepage text, review words, gallery
-// photos and the project photo. Everything is stored in Supabase
-// (table "site_content" for text, bucket "site-images" for photos),
-// so the website updates as soon as it is saved here.
+// photos and projects (add, edit or remove). Everything is stored in
+// Supabase (table "site_content" for text, bucket "site-images" for
+// photos), so the website updates as soon as it is saved here.
 // Until the table and bucket are set up in Supabase, the website keeps
 // showing its built-in content and saving here shows the setup note.
 
@@ -36,7 +36,30 @@ const DEFAULT_REVIEWS = [
   },
 ];
 
-const DEFAULT_PROJECT_PHOTO = "/construction1.jpg";
+const DEFAULT_PROJECTS = [
+  {
+    title: "Two G+1 Homes at Margondanahalli",
+    description: "Two G+1 homes on a 21 ft × 42 ft plot, with a total slab area of 1,850 sq ft.",
+    photo: "/construction1.jpg",
+    locality: "Margondanahalli, Tiptur",
+    type: "G+1 RCC residential homes",
+    status: "Ongoing",
+    plot: "21 ft × 42 ft",
+    slab: "1,850 sq ft",
+  },
+];
+
+const BLANK_PROJECT = {
+  title: "",
+  description: "",
+  photo: "/construction1.jpg",
+  locality: "",
+  type: "",
+  status: "",
+  plot: "",
+  slab: "",
+};
+
 const MAX_PHOTO_MB = 5;
 
 async function uploadPhoto(file, folder) {
@@ -59,7 +82,7 @@ function SiteEditor() {
   );
   const [reviews, setReviews] = useState(DEFAULT_REVIEWS);
   const [gallery, setGallery] = useState(DEFAULT_GALLERY);
-  const [projectPhoto, setProjectPhoto] = useState(DEFAULT_PROJECT_PHOTO);
+  const [projects, setProjects] = useState(DEFAULT_PROJECTS);
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -74,7 +97,7 @@ function SiteEditor() {
       if (content.home_hero_subtext) setHeroSubtext(content.home_hero_subtext);
       setReviews(parseList(content.reviews, DEFAULT_REVIEWS));
       setGallery(parseList(content.gallery_photos, DEFAULT_GALLERY));
-      if (content.project_photo) setProjectPhoto(content.project_photo);
+      setProjects(parseList(content.projects, DEFAULT_PROJECTS));
     });
   }, []);
 
@@ -84,6 +107,10 @@ function SiteEditor() {
 
   function updateCaption(i, value) {
     setGallery((list) => list.map((p, j) => (j === i ? { ...p, caption: value } : p)));
+  }
+
+  function updateProject(i, field, value) {
+    setProjects((list) => list.map((p, j) => (j === i ? { ...p, [field]: value } : p)));
   }
 
   async function saveText() {
@@ -104,13 +131,27 @@ function SiteEditor() {
     setSaving(true);
     setNotice("");
     const e1 = await saveSiteContent("gallery_photos", JSON.stringify(gallery));
-    const e2 = await saveSiteContent("project_photo", projectPhoto);
     setSaving(false);
-    if (e1 || e2) {
-      setNotice("Could not save photos: " + (e1 || e2).message);
+    if (e1) {
+      setNotice("Could not save photos: " + e1.message);
       return;
     }
     setNotice("Saved. The website now shows the new photos.");
+  }
+
+  async function saveProjects() {
+    setSaving(true);
+    setNotice("");
+    const clean = projects.filter((p) => (p.title || "").trim() !== "");
+    const list = clean.length > 0 ? clean : DEFAULT_PROJECTS;
+    const e1 = await saveSiteContent("projects", JSON.stringify(list));
+    setSaving(false);
+    if (e1) {
+      setNotice("Could not save projects: " + e1.message);
+      return;
+    }
+    setProjects(list);
+    setNotice("Saved. The website now shows the new projects.");
   }
 
   async function handleGalleryUpload(e) {
@@ -134,7 +175,7 @@ function SiteEditor() {
     setNotice("Photo uploaded. Tap Save photos to publish it on the website.");
   }
 
-  async function handleProjectUpload(e) {
+  async function handleProjectPhotoUpload(e, i) {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
@@ -151,8 +192,8 @@ function SiteEditor() {
       setNotice("Upload failed: " + error.message + " The site-images bucket may not be set up yet.");
       return;
     }
-    setProjectPhoto(url);
-    setNotice("Photo uploaded. Tap Save photos to publish it on the website.");
+    updateProject(i, "photo", url);
+    setNotice("Photo uploaded. Tap Save projects to publish it on the website.");
   }
 
   return (
@@ -233,18 +274,56 @@ function SiteEditor() {
       </div>
 
       <div className="editor-block">
-        <h3>Project photo</h3>
-        <img src={projectPhoto} alt="" className="editor-photo-large" />
-        <label>
-          Upload a new project photo (under 5 MB)
-          <input type="file" accept="image/*" onChange={handleProjectUpload} disabled={uploading} />
-        </label>
+        <h3>Projects</h3>
+        {projects.map((project, i) => (
+          <div key={i} className="editor-review">
+            <label>
+              Project title
+              <input type="text" value={project.title} onChange={(e) => updateProject(i, "title", e.target.value)} />
+            </label>
+            <label>
+              Description
+              <textarea value={project.description} onChange={(e) => updateProject(i, "description", e.target.value)} />
+            </label>
+            <img src={project.photo || "/construction1.jpg"} alt="" className="editor-photo-large" />
+            <label>
+              Upload a photo (under 5 MB)
+              <input type="file" accept="image/*" onChange={(e) => handleProjectPhotoUpload(e, i)} disabled={uploading} />
+            </label>
+            <label>
+              Locality
+              <input type="text" value={project.locality} onChange={(e) => updateProject(i, "locality", e.target.value)} />
+            </label>
+            <label>
+              Type
+              <input type="text" value={project.type} onChange={(e) => updateProject(i, "type", e.target.value)} />
+            </label>
+            <label>
+              Status
+              <input type="text" value={project.status} onChange={(e) => updateProject(i, "status", e.target.value)} />
+            </label>
+            <label>
+              Plot size
+              <input type="text" value={project.plot} onChange={(e) => updateProject(i, "plot", e.target.value)} />
+            </label>
+            <label>
+              Slab area
+              <input type="text" value={project.slab} onChange={(e) => updateProject(i, "slab", e.target.value)} />
+            </label>
+            <button
+              type="button"
+              onClick={() => setProjects((list) => list.filter((_, j) => j !== i))}
+            >
+              Remove this project
+            </button>
+          </div>
+        ))}
         <div>
-          <button type="button" onClick={() => setProjectPhoto(DEFAULT_PROJECT_PHOTO)}>
-            Use the default photo
+          <button type="button" onClick={() => setProjects((list) => [...list, { ...BLANK_PROJECT }])}>
+            Add project
           </button>{" "}
-          <button type="button" onClick={savePhotos} disabled={saving}>
-            {saving ? "Saving..." : "Save photos"}
+          <button type="button" onClick={saveProjects} disabled={saving}>
+            {saving ? "Saving..." : "Save projects"}
           </button>
         </div>
       </div>
