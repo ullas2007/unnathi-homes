@@ -286,6 +286,45 @@ section h2::after {
   display: block;
 }
 
+/* Live preview inside the editor: updates as you type, before saving. */
+.editor-preview-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #6b7280;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.editor-preview {
+  border: 1px dashed #c9c2b2;
+  border-radius: 12px;
+  padding: 1rem;
+  background: #f7f3eb;
+  margin-bottom: 1rem;
+}
+
+.editor-preview-hero {
+  background: #0a1740;
+  border-radius: 12px;
+  padding: 1.5rem;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.editor-preview-hero h3 {
+  font-family: "Playfair Display", Georgia, serif;
+  color: #ffffff;
+  font-size: 1.6rem;
+  margin: 0 0 0.5rem;
+}
+
+.editor-preview-hero p {
+  color: #d9d4c8;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
 /* The mix: Arun's warm cream + dark footer, photo strip, scroll-reveal,
    and a faint 3D canvas behind the hero only. */
 

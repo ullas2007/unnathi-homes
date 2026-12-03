@@ -3,11 +3,14 @@ import { supabase } from "../supabaseClient";
 import { loadSiteContent, saveSiteContent, parseList } from "../siteContent";
 
 // Edit options for the builder: homepage text, review words, gallery
-// photos and projects (add, edit or remove). Everything is stored in
-// Supabase (table "site_content" for text, bucket "site-images" for
-// photos), so the website updates as soon as it is saved here.
-// Until the table and bucket are set up in Supabase, the website keeps
-// showing its built-in content and saving here shows the setup note.
+// photos and projects (add, edit or remove). Every section has a live
+// preview that updates as you type, before anything is saved, so the
+// builder can see exactly how the change will look.
+// Everything is stored in Supabase (table "site_content" for text,
+// bucket "site-images" for photos), so the website updates as soon as
+// it is saved here. Until the table and bucket are set up in Supabase,
+// the website keeps showing its built-in content and saving here shows
+// the setup note.
 
 const DEFAULT_GALLERY = [
   { url: "/home-night.jpg", caption: "Modern home at twilight" },
@@ -199,7 +202,7 @@ function SiteEditor() {
   return (
     <section className="site-editor">
       <h2>Edit website</h2>
-      <p>Change the website text and photos here. The website updates as soon as you save.</p>
+      <p>Change the website text and photos here. The preview under each section shows how it will look — it updates as you type, before you save. The website updates as soon as you save.</p>
       {loadError && (
         <p className="admin-notice">
           Setup needed before editing works: create the site_content table and the site-images bucket in Supabase.
@@ -217,6 +220,11 @@ function SiteEditor() {
           Subtext under the heading
           <textarea value={heroSubtext} onChange={(e) => setHeroSubtext(e.target.value)} />
         </label>
+        <p className="editor-preview-label">Preview</p>
+        <div className="editor-preview-hero">
+          <h3>{heroHeading.trim() || "We build your dreams..."}</h3>
+          <p>{heroSubtext.trim() || "Homes, villas, renovation, interiors and commercial buildings — in Tiptur, Tumkur district, Bengaluru and Hassan."}</p>
+        </div>
         <button type="button" onClick={saveText} disabled={saving}>
           {saving ? "Saving..." : "Save text"}
         </button>
@@ -240,6 +248,21 @@ function SiteEditor() {
             </label>
           </div>
         ))}
+        <p className="editor-preview-label">Preview</p>
+        <div className="editor-preview">
+          <div className="reviews">
+            {reviews.map((review, i) => (
+              <article className="review-card" key={i}>
+                <p className="review-quote">“</p>
+                <p>“{review.text}”</p>
+                <div className="review-head">
+                  <span className="review-avatar">{(review.name || "?").charAt(0).toUpperCase()}</span>
+                  <p className="reviewer">{review.name}{review.place ? `, ${review.place}` : ""}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
         <button type="button" onClick={saveText} disabled={saving}>
           {saving ? "Saving..." : "Save text"}
         </button>
@@ -268,6 +291,17 @@ function SiteEditor() {
           Upload a new photo (under 5 MB)
           <input type="file" accept="image/*" onChange={handleGalleryUpload} disabled={uploading} />
         </label>
+        <p className="editor-preview-label">Preview</p>
+        <div className="editor-preview">
+          <div className="gallery-grid">
+            {gallery.map((photo, i) => (
+              <figure key={photo.url + i}>
+                <img src={photo.url} alt={photo.caption} loading="lazy" />
+                <figcaption>{photo.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
         <button type="button" onClick={savePhotos} disabled={saving}>
           {saving ? "Saving..." : "Save photos"}
         </button>
@@ -310,6 +344,28 @@ function SiteEditor() {
               Slab area
               <input type="text" value={project.slab} onChange={(e) => updateProject(i, "slab", e.target.value)} />
             </label>
+            <p className="editor-preview-label">Preview</p>
+            <div className="editor-preview">
+              <img src={project.photo || "/construction1.jpg"} alt="" className="page-photo" />
+              <h2>{project.title.trim() || "Project title"}</h2>
+              {project.description ? <p>{project.description}</p> : null}
+              <div className="build-grid">
+                {[
+                  ["Locality", project.locality],
+                  ["Type", project.type],
+                  ["Status", project.status],
+                  ["Plot size", project.plot],
+                  ["Slab area", project.slab],
+                ]
+                  .filter(([, v]) => (v || "").trim() !== "")
+                  .map(([label, v]) => (
+                    <article className="build-card" key={label}>
+                      <h3>{label}</h3>
+                      <p>{v}</p>
+                    </article>
+                  ))}
+              </div>
+            </div>
             <button
               type="button"
               onClick={() => setProjects((list) => list.filter((_, j) => j !== i))}
