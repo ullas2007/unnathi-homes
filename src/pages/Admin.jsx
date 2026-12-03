@@ -11,11 +11,23 @@ function Admin() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [resetSent, setResetSent] = useState("");
+  const [resetError, setResetError] = useState("");
+  const [resetting, setResetting] = useState(false);
+  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [updateError, setUpdateError] = useState("");
+  const [resetDone, setResetDone] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null);
+      if (event === "PASSWORD_RECOVERY") {
+        setRecoveryMode(true);
+        window.history.replaceState(null, "", window.location.pathname);
+      }
     });
     return () => listener.subscription.unsubscribe();
   }, []);
@@ -44,6 +56,56 @@ function Admin() {
     if (error) setError("Login failed: " + error.message);
   }
 
+  async function handleForgotPassword() {
+    setError("");
+    setResetError("");
+    const target = email.trim();
+    if (!target) {
+      setResetError("Enter your email above first, then tap Forgot password.");
+      return;
+    }
+    setResetting(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(target, {
+      redirectTo: "https://unnathi-homes.vercel.app/admin",
+    });
+    setResetting(false);
+    if (error) {
+      setResetError("Could not send the reset email: " + error.message);
+      return;
+    }
+    setResetSent(target);
+  }
+
+  async function handleResetPassword(e) {
+    e.preventDefault();
+    setUpdateError("");
+    if (newPassword.length < 6) {
+      setUpdateError("Password must be at least 6 characters.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setUpdateError("The two passwords do not match.");
+      return;
+    }
+    setResetting(true);
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    setResetting(false);
+    if (error) {
+      setUpdateError("Could not update the password: " + error.message);
+      return;
+    }
+    setResetDone(true);
+  }
+
+  async function handleBackToLogin() {
+    await supabase.auth.signOut();
+    setRecoveryMode(false);
+    setResetDone(false);
+    setNewPassword("");
+    setConfirmPassword("");
+    setPassword("");
+  }
+
   async function handleLogout() {
     await supabase.auth.signOut();
   }
@@ -60,6 +122,37 @@ function Admin() {
       return;
     }
     setEnquiries((list) => list.map((r) => (r.id === row.id ? { ...r, status } : r)));
+  }
+
+  if (recoveryMode) {
+    return (
+      <div className="admin-page admin-login">
+        <div className="admin-login-card">
+          <p className="admin-eyebrow">UNNATHI HOMES</p>
+          <h1>Set a new password</h1>
+          <p className="admin-login-sub">Choose a new password for your admin login.</p>
+          {resetDone ? (
+            <div>
+              <p className="admin-notice">Password updated. You can now log in with your new password.</p>
+              <button type="button" onClick={handleBackToLogin}>Back to login</button>
+            </div>
+          ) : (
+            <form onSubmit={handleResetPassword}>
+              <label>
+                New password
+                <input type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+              </label>
+              <label>
+                Confirm new password
+                <input type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+              </label>
+              <button type="submit" disabled={resetting}>{resetting ? "Updating..." : "Update Password"}</button>
+              {updateError && <p className="admin-error">{updateError}</p>}
+            </form>
+          )}
+        </div>
+      </div>
+    );
   }
 
   if (!user) {
@@ -81,6 +174,11 @@ function Admin() {
             <button type="submit">Log In</button>
             {error && <p className="admin-error">{error}</p>}
           </form>
+          <button type="button" className="admin-link-btn" onClick={handleForgotPassword} disabled={resetting}>
+            {resetting ? "Sending..." : "Forgot password?"}
+          </button>
+          {resetSent && <p className="admin-notice">Reset link sent to {resetSent}. Check your inbox and tap the link to set a new password.</p>}
+          {resetError && <p className="admin-error">{resetError}</p>}
         </div>
       </div>
     );
