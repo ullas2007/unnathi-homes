@@ -64,58 +64,98 @@ function Admin() {
 
   if (!user) {
     return (
-      <div>
-        <h1>Builder Login</h1>
-        <p>This page is only for Unnathi Homes. Log in to see enquiries.</p>
-        <form onSubmit={handleLogin}>
-          <label>
-            Email
-            <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-          </label>
-          <label>
-            Password
-            <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-          </label>
-          <button type="submit">Log In</button>
-          {error && <p>{error}</p>}
-        </form>
+      <div className="admin-page admin-login">
+        <div className="admin-login-card">
+          <p className="admin-eyebrow">UNNATHI HOMES</p>
+          <h1>Builder Login</h1>
+          <p className="admin-login-sub">Only for Unnathi Homes. Enquiries are private.</p>
+          <form onSubmit={handleLogin}>
+            <label>
+              Email
+              <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            </label>
+            <label>
+              Password
+              <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            </label>
+            <button type="submit">Log In</button>
+            {error && <p className="admin-error">{error}</p>}
+          </form>
+        </div>
       </div>
     );
   }
 
+  const countFor = (status) => enquiries.filter((r) => (r.status || "New") === status).length;
+
   return (
-    <div>
-      <h1>Enquiries</h1>
-      <p>Logged in as {user.email}</p>
-      <p>
-        <button type="button" onClick={handleLogout}>Log Out</button>{" "}
-        <button type="button" onClick={loadEnquiries}>Refresh</button>
-      </p>
-      {notice && <p>{notice}</p>}
-      {loading && <p>Loading enquiries...</p>}
-      {error && <p>{error}</p>}
-      {!loading && enquiries.length === 0 && <p>No enquiries yet.</p>}
-      {enquiries.map((row, i) => (
-        <article key={row.id || i}>
-          <h3>{row.name || "No name"}</h3>
-          <p>
-            <a href={`tel:${row.phone}`}>{row.phone || "No phone"}</a>
-            {row.place ? ` - ${row.place}` : ""}
-          </p>
-          {row.type ? <p>Type: {row.type}</p> : null}
-          {row.message ? <p>{row.message}</p> : null}
-          <p>
-            Status: <strong>{row.status || "New"}</strong>
-          </p>
-          <p>
-            {STATUSES.map((s) => (
-              <button key={s} type="button" disabled={(row.status || "New") === s} onClick={() => setStatus(row, s)}>
-                {s}
-              </button>
-            ))}
-          </p>
-        </article>
-      ))}
+    <div className="admin-page admin-dash">
+      <header className="admin-header">
+        <div className="admin-header-inner">
+          <div>
+            <p className="admin-eyebrow admin-eyebrow-light">UNNATHI HOMES</p>
+            <h1>Enquiries</h1>
+            <p className="admin-header-email">Logged in as {user.email}</p>
+          </div>
+          <div className="admin-header-actions">
+            <button type="button" className="admin-header-btn" onClick={loadEnquiries}>Refresh</button>
+            <button type="button" className="admin-header-btn" onClick={handleLogout}>Log Out</button>
+          </div>
+        </div>
+      </header>
+
+      <div className="admin-body">
+        <div className="admin-stats">
+          <div className="admin-stat">
+            <span className="admin-stat-num">{enquiries.length}</span>
+            <span className="admin-stat-label">Total</span>
+          </div>
+          {STATUSES.map((s) => (
+            <div className="admin-stat" key={s}>
+              <span className="admin-stat-num">{countFor(s)}</span>
+              <span className="admin-stat-label">{s}</span>
+            </div>
+          ))}
+        </div>
+
+        {notice && <p className="admin-notice">{notice}</p>}
+        {error && <p className="admin-error admin-error-block">{error}</p>}
+        {loading && <p className="admin-empty">Loading enquiries…</p>}
+        {!loading && enquiries.length === 0 && <p className="admin-empty">No enquiries yet.</p>}
+
+        <div className="admin-grid">
+          {enquiries.map((row, i) => {
+            const status = row.status || "New";
+            return (
+              <article className="admin-card" key={row.id || i}>
+                <div className="admin-card-top">
+                  <h3>{row.name || "No name"}</h3>
+                  <span className={`admin-status admin-status-${status.toLowerCase()}`}>{status}</span>
+                </div>
+                <p className="admin-card-contact">
+                  <a href={`tel:${row.phone}`}>{row.phone || "No phone"}</a>
+                  {row.place ? ` — ${row.place}` : ""}
+                </p>
+                {row.type ? <p><span className="admin-type">{row.type}</span></p> : null}
+                {row.message ? <p className="admin-card-message">{row.message}</p> : null}
+                <div className="admin-status-btns">
+                  {STATUSES.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      className={status === s ? "admin-status-btn admin-status-btn-active" : "admin-status-btn"}
+                      disabled={status === s}
+                      onClick={() => setStatus(row, s)}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }
