@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { supabase } from "../supabaseClient";
+import emailjs from "@emailjs/browser";
 
 function Contact() {
   const [name, setName] = useState("");
@@ -63,6 +64,28 @@ function Contact() {
       setError("Could not send your enquiry.");
       setSaveFailed(true);
       return;
+    }
+    // Email the enquiry to the builder. The enquiry is already saved, so
+    // a failed email must not undo the submission.
+    try {
+      await emailjs.send(
+        "service_oxc4mxm",
+        "template_bztvk98",
+        {
+          name: name.trim(),
+          from_name: name.trim(),
+          phone: phone.trim(),
+          place: place.trim(),
+          type: type.trim(),
+          plot_size: plotSize.trim(),
+          budget: budget.trim(),
+          message: message.trim(),
+          reply_to: "ullasmj98@gmail.com",
+        },
+        "gNb3j7MxS753ZeDaw"
+      );
+    } catch {
+      // Ignore — the enquiry is saved and the thank-you state still shows.
     }
     setSent(true);
   }
