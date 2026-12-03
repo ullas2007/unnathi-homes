@@ -33,10 +33,35 @@ function PageTitle() {
   return null;
 }
 
+function RevealOnScroll() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const els = document.querySelectorAll(
+      ".service-card, .build-card, .review-card, .gallery-grid figure, .process-steps li"
+    );
+    els.forEach((el) => el.classList.add("reveal"));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15 }
+    );
+    els.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [pathname]);
+  return null;
+}
+
 function App() {
   return (
     <BrowserRouter>
       <PageTitle />
+      <RevealOnScroll />
       <Navbar />
       <main>
         <Routes>
