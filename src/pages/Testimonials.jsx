@@ -50,28 +50,40 @@ function Testimonials() {
 
       <div className="reviews">
         <article className="review-card">
+          <p className="review-quote">“</p>
           <p>
             "Unnathi Homes built our G+1 house from foundation to finishing.
             The work was clean, the team was polite, and they finished on
             time."
           </p>
-          <p className="reviewer">Prakash, Hassan</p>
+          <div className="review-head">
+            <span className="review-avatar">P</span>
+            <p className="reviewer">Prakash, Hassan</p>
+          </div>
         </article>
 
         <article className="review-card">
+          <p className="review-quote">“</p>
           <p>
             "They explained every stage clearly and used good quality
             materials. We are happy with our new home."
           </p>
-          <p className="reviewer">Saraswathi, Bengaluru</p>
+          <div className="review-head">
+            <span className="review-avatar">S</span>
+            <p className="reviewer">Saraswathi, Bengaluru</p>
+          </div>
         </article>
 
         <article className="review-card">
+          <p className="review-quote">“</p>
           <p>
             "From plan to handover, everything was transparent. No hidden
             costs, and the finishing is very good."
           </p>
-          <p className="reviewer">Mahantesh, Tiptur</p>
+          <div className="review-head">
+            <span className="review-avatar">M</span>
+            <p className="reviewer">Mahantesh, Tiptur</p>
+          </div>
         </article>
       </div>
 

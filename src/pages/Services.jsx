@@ -99,6 +99,12 @@ function Services() {
       <CostEstimator />
 
       <section>
+        <h2>Compare our packages.</h2>
+        <p>Low, medium and high end materials — see what changes with the price, and pick the package that fits your budget.</p>
+        <Link to="/packages" className="btn">View Packages</Link>
+      </section>
+
+      <section>
         <h2>Planning to build your home?</h2>
         <p>Call us and tell us about your plot — we will take it from there.</p>
         <a href="tel:+918197050233" className="btn">Call: +91 81970 50233</a>

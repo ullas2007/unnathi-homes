@@ -1,0 +1,93 @@
+/* Inner-page polish. Loaded after App.css, so these rules win on equal specificity. */
+
+:root {
+  color-scheme: light;
+}
+
+/* Form fields: always white, so phones in dark mode never turn them black. */
+form input,
+form select,
+form textarea {
+  background: #ffffff;
+  color: #111111;
+  color-scheme: light;
+}
+
+form input:focus,
+form select:focus,
+form textarea:focus {
+  outline: none;
+  border-color: #1b2a8c;
+  box-shadow: 0 0 0 3px rgba(27, 42, 140, 0.15);
+}
+
+/* Wide photo at the top of inner pages. */
+.page-photo {
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: 16px;
+  display: block;
+  margin: 0 auto 2rem;
+}
+
+/* Gallery photo grid. */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+  max-width: 1140px;
+  margin: 2rem auto 0;
+}
+
+.gallery-grid figure {
+  margin: 0;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.gallery-grid img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+}
+
+.gallery-grid figcaption {
+  padding: 1rem 1.25rem;
+  font-weight: 600;
+  color: #1b2a8c;
+}
+
+/* Testimonial quote mark and reviewer row. */
+.review-quote {
+  font-family: Georgia, serif;
+  font-size: 3rem;
+  line-height: 1;
+  color: #1b2a8c;
+  margin: 0 0 0.5rem;
+}
+
+.review-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.review-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #1b2a8c;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}

@@ -11,6 +11,7 @@ import Testimonials from "./pages/Testimonials";
 import Contact from "./pages/Contact";
 import Admin from "./pages/Admin";
 import "./App.css";
+import "./pages.css";
 
 const TITLES = {
   "/": "Unnathi Homes — We Build Your Dreams",
