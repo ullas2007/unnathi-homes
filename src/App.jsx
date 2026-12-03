@@ -57,12 +57,14 @@ function RevealOnScroll() {
   return null;
 }
 
-function App() {
+// The admin page stands alone: no public navbar and no public footer,
+// so the builder sees only the admin page. Every other page keeps them.
+function AppShell() {
+  const { pathname } = useLocation();
+  const isAdmin = pathname === "/admin";
   return (
-    <BrowserRouter>
-      <PageTitle />
-      <RevealOnScroll />
-      <Navbar />
+    <>
+      {!isAdmin && <Navbar />}
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -76,15 +78,27 @@ function App() {
           <Route path="/admin" element={<Admin />} />
         </Routes>
       </main>
-      <footer>
-        <div className="footer-logo">
-          <span>UNNATH<span className="logo-accent">i</span></span>
-          <span>HOM<span className="logo-accent">E</span>S</span>
-        </div>
-        <p>Unnathi Homes, K R Extension, 4th Main Road, Near Shankar Mutt, Tiptur 572201</p>
-        <p>Phone: +91 81970 50233</p>
-        <p className="footer-bottom">© 2026 Unnathi Homes. All Rights Reserved.</p>
-      </footer>
+      {!isAdmin && (
+        <footer>
+          <div className="footer-logo">
+            <span>UNNATH<span className="logo-accent">i</span></span>
+            <span>HOM<span className="logo-accent">E</span>S</span>
+          </div>
+          <p>Unnathi Homes, K R Extension, 4th Main Road, Near Shankar Mutt, Tiptur 572201</p>
+          <p>Phone: +91 81970 50233</p>
+          <p className="footer-bottom">© 2026 Unnathi Homes. All Rights Reserved.</p>
+        </footer>
+      )}
+    </>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <PageTitle />
+      <RevealOnScroll />
+      <AppShell />
     </BrowserRouter>
   );
 }

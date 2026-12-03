@@ -219,6 +219,73 @@ section h2::after {
   cursor: not-allowed;
 }
 
+/* Admin edit options (SiteEditor): homepage text, reviews, photos. */
+.site-editor {
+  margin-top: 3rem;
+}
+
+.editor-block {
+  background: #ffffff;
+  border: 1px solid #e5e0d5;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.editor-block h3 {
+  margin-top: 0;
+}
+
+.editor-block label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.editor-block input[type="text"],
+.editor-block textarea {
+  width: 100%;
+  margin-top: 0.35rem;
+}
+
+.editor-review {
+  border-top: 1px solid #eee9dd;
+  padding-top: 1rem;
+}
+
+.editor-review:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+.editor-photo-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.editor-photo-row input[type="text"] {
+  flex: 1;
+  margin-top: 0;
+}
+
+.editor-thumb {
+  width: 90px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.editor-photo-large {
+  width: 100%;
+  max-width: 420px;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+  display: block;
+}
+
 /* The mix: Arun's warm cream + dark footer, photo strip, scroll-reveal,
    and a faint 3D canvas behind the hero only. */
 

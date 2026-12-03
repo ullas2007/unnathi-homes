@@ -1,14 +1,22 @@
 import { Link } from "react-router-dom";
+import { useSiteContent } from "../siteContent";
+
+const DEFAULT_PHOTO = "/construction1.jpg";
 
 function Projects() {
+  const content = useSiteContent();
+  const photo = content?.project_photo || DEFAULT_PHOTO;
+
   return (
     <div>
       <h1>Projects</h1>
       <p>Residential homes we are building now.</p>
 
       <section>
-        <img src="/construction1.jpg" alt="Two houses under construction" className="page-photo" loading="lazy" />
-        <p className="note">Sample photo — real Margondanahalli site photo coming soon.</p>
+        <img src={photo} alt="Two houses under construction" className="page-photo" loading="lazy" />
+        {photo === DEFAULT_PHOTO && (
+          <p className="note">Sample photo — real Margondanahalli site photo coming soon.</p>
+        )}
         <h2>Two G+1 Homes at Margondanahalli</h2>
         <p>
           Two G+1 homes on a 21 ft × 42 ft plot, with a total slab area of

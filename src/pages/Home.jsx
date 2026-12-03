@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import HeroCanvas from "../components/HeroCanvas";
+import { useSiteContent, parseList } from "../siteContent";
 
 const marqueeText =
   "Tiptur \u2022 Tumkur \u2022 Bengaluru \u2022 Hassan \u2022 Homes \u2022 Villas \u2022 Renovation \u2022 Interiors \u2022 Commercial \u2022 Turnkey \u2022 ";
@@ -14,6 +15,13 @@ const workPhotos = [
 ];
 
 function Home() {
+  const content = useSiteContent();
+  const photos = parseList(content?.gallery_photos, workPhotos).map((p) => ({
+    src: p.url || p.src,
+    alt: p.caption,
+    caption: p.caption,
+  }));
+
   return (
     <div>
       <section className="hero-full">
@@ -25,8 +33,8 @@ function Home() {
             <br />
             HOM<span className="logo-accent">E</span>S
           </div>
-          <h1>We build your dreams...</h1>
-          <p className="hero-sub">Homes, villas, renovation, interiors and commercial buildings — in Tiptur, Tumkur district, Bengaluru and Hassan.</p>
+          <h1>{content?.home_hero_heading || "We build your dreams..."}</h1>
+          <p className="hero-sub">{content?.home_hero_subtext || "Homes, villas, renovation, interiors and commercial buildings — in Tiptur, Tumkur district, Bengaluru and Hassan."}</p>
           <div>
             <a href="tel:+918197050233" className="btn">Call: +91 81970 50233</a>
             <a href="https://wa.me/918197050233" className="btn">WhatsApp</a>
@@ -47,7 +55,7 @@ function Home() {
         <h2>Homes we are building.</h2>
         <div className="photo-strip">
           <div className="photo-strip-track">
-            {[...workPhotos, ...workPhotos].map((photo, i) => (
+            {[...photos, ...photos].map((photo, i) => (
               <figure key={i}>
                 <img src={photo.src} alt={photo.alt} loading="lazy" />
                 <figcaption>{photo.caption}</figcaption>

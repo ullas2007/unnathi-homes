@@ -1,0 +1,258 @@
+import { useEffect, useState } from "react";
+import { supabase } from "../supabaseClient";
+import { loadSiteContent, saveSiteContent, parseList } from "../siteContent";
+
+// Edit options for the builder: homepage text, review words, gallery
+// photos and the project photo. Everything is stored in Supabase
+// (table "site_content" for text, bucket "site-images" for photos),
+// so the website updates as soon as it is saved here.
+// Until the table and bucket are set up in Supabase, the website keeps
+// showing its built-in content and saving here shows the setup note.
+
+const DEFAULT_GALLERY = [
+  { url: "/home-night.jpg", caption: "Modern home at twilight" },
+  { url: "/construction2.webp", caption: "House under construction" },
+  { url: "/construction1.jpg", caption: "Two houses under construction" },
+  { url: "/hero.jpg", caption: "Completed home" },
+  { url: "/interior1.jpg", caption: "Living room with glass staircase" },
+  { url: "/interior2.jpg", caption: "Luxury living room" },
+];
+
+const DEFAULT_REVIEWS = [
+  {
+    name: "Prakash",
+    place: "Hassan",
+    text: "Unnathi Homes built our G+1 house from foundation to finishing. The work was clean, the team was polite, and they finished on time.",
+  },
+  {
+    name: "Saraswathi",
+    place: "Bengaluru",
+    text: "They explained every stage clearly and used good quality materials. We are happy with our new home.",
+  },
+  {
+    name: "Mahantesh",
+    place: "Tiptur",
+    text: "From plan to handover, everything was transparent. No hidden costs, and the finishing is very good.",
+  },
+];
+
+const DEFAULT_PROJECT_PHOTO = "/construction1.jpg";
+const MAX_PHOTO_MB = 5;
+
+async function uploadPhoto(file, folder) {
+  const clean = file.name
+    .toLowerCase()
+    .replace(/[^a-z0-9.]+/g, "-")
+    .replace(/-+/g, "-");
+  const path = folder + "/" + Date.now() + "-" + clean;
+  const { error } = await supabase.storage.from("site-images").upload(path, file);
+  if (error) return { url: null, error };
+  const { data } = supabase.storage.from("site-images").getPublicUrl(path);
+  return { url: data.publicUrl, error: null };
+}
+
+function SiteEditor() {
+  const [loadError, setLoadError] = useState("");
+  const [heroHeading, setHeroHeading] = useState("We build your dreams...");
+  const [heroSubtext, setHeroSubtext] = useState(
+    "Homes, villas, renovation, interiors and commercial buildings — in Tiptur, Tumkur district, Bengaluru and Hassan."
+  );
+  const [reviews, setReviews] = useState(DEFAULT_REVIEWS);
+  const [gallery, setGallery] = useState(DEFAULT_GALLERY);
+  const [projectPhoto, setProjectPhoto] = useState(DEFAULT_PROJECT_PHOTO);
+  const [notice, setNotice] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  useEffect(() => {
+    loadSiteContent().then(({ content, error }) => {
+      if (error) {
+        setLoadError("Could not load website content: " + error.message);
+        return;
+      }
+      if (content.home_hero_heading) setHeroHeading(content.home_hero_heading);
+      if (content.home_hero_subtext) setHeroSubtext(content.home_hero_subtext);
+      setReviews(parseList(content.reviews, DEFAULT_REVIEWS));
+      setGallery(parseList(content.gallery_photos, DEFAULT_GALLERY));
+      if (content.project_photo) setProjectPhoto(content.project_photo);
+    });
+  }, []);
+
+  function updateReview(i, field, value) {
+    setReviews((list) => list.map((r, j) => (j === i ? { ...r, [field]: value } : r)));
+  }
+
+  function updateCaption(i, value) {
+    setGallery((list) => list.map((p, j) => (j === i ? { ...p, caption: value } : p)));
+  }
+
+  async function saveText() {
+    setSaving(true);
+    setNotice("");
+    const e1 = await saveSiteContent("home_hero_heading", heroHeading.trim());
+    const e2 = await saveSiteContent("home_hero_subtext", heroSubtext.trim());
+    const e3 = await saveSiteContent("reviews", JSON.stringify(reviews));
+    setSaving(false);
+    if (e1 || e2 || e3) {
+      setNotice("Could not save: " + (e1 || e2 || e3).message);
+      return;
+    }
+    setNotice("Saved. The website now shows the new text.");
+  }
+
+  async function savePhotos() {
+    setSaving(true);
+    setNotice("");
+    const e1 = await saveSiteContent("gallery_photos", JSON.stringify(gallery));
+    const e2 = await saveSiteContent("project_photo", projectPhoto);
+    setSaving(false);
+    if (e1 || e2) {
+      setNotice("Could not save photos: " + (e1 || e2).message);
+      return;
+    }
+    setNotice("Saved. The website now shows the new photos.");
+  }
+
+  async function handleGalleryUpload(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
+      setNotice("That photo is over 5 MB. Please use a smaller photo.");
+      e.target.value = "";
+      return;
+    }
+    setUploading(true);
+    setNotice("");
+    const { url, error } = await uploadPhoto(file, "gallery");
+    setUploading(false);
+    e.target.value = "";
+    if (error) {
+      setNotice("Upload failed: " + error.message + " The site-images bucket may not be set up yet.");
+      return;
+    }
+    setGallery((list) => [...list, { url, caption: file.name.replace(/\.[^.]+$/, "") }]);
+    setNotice("Photo uploaded. Tap Save photos to publish it on the website.");
+  }
+
+  async function handleProjectUpload(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
+      setNotice("That photo is over 5 MB. Please use a smaller photo.");
+      e.target.value = "";
+      return;
+    }
+    setUploading(true);
+    setNotice("");
+    const { url, error } = await uploadPhoto(file, "projects");
+    setUploading(false);
+    e.target.value = "";
+    if (error) {
+      setNotice("Upload failed: " + error.message + " The site-images bucket may not be set up yet.");
+      return;
+    }
+    setProjectPhoto(url);
+    setNotice("Photo uploaded. Tap Save photos to publish it on the website.");
+  }
+
+  return (
+    <section className="site-editor">
+      <h2>Edit website</h2>
+      <p>Change the website text and photos here. The website updates as soon as you save.</p>
+      {loadError && (
+        <p className="admin-notice">
+          Setup needed before editing works: create the site_content table and the site-images bucket in Supabase.
+          Until then the website keeps showing its current content. ({loadError})
+        </p>
+      )}
+
+      <div className="editor-block">
+        <h3>Homepage text</h3>
+        <label>
+          Main heading
+          <input type="text" value={heroHeading} onChange={(e) => setHeroHeading(e.target.value)} />
+        </label>
+        <label>
+          Subtext under the heading
+          <textarea value={heroSubtext} onChange={(e) => setHeroSubtext(e.target.value)} />
+        </label>
+        <button type="button" onClick={saveText} disabled={saving}>
+          {saving ? "Saving..." : "Save text"}
+        </button>
+      </div>
+
+      <div className="editor-block">
+        <h3>Reviews</h3>
+        {reviews.map((review, i) => (
+          <div key={i} className="editor-review">
+            <label>
+              Name
+              <input type="text" value={review.name} onChange={(e) => updateReview(i, "name", e.target.value)} />
+            </label>
+            <label>
+              Place
+              <input type="text" value={review.place} onChange={(e) => updateReview(i, "place", e.target.value)} />
+            </label>
+            <label>
+              Their words
+              <textarea value={review.text} onChange={(e) => updateReview(i, "text", e.target.value)} />
+            </label>
+          </div>
+        ))}
+        <button type="button" onClick={saveText} disabled={saving}>
+          {saving ? "Saving..." : "Save text"}
+        </button>
+      </div>
+
+      <div className="editor-block">
+        <h3>Gallery photos</h3>
+        {gallery.map((photo, i) => (
+          <div className="editor-photo-row" key={photo.url + i}>
+            <img src={photo.url} alt="" className="editor-thumb" />
+            <input
+              type="text"
+              value={photo.caption}
+              onChange={(e) => updateCaption(i, e.target.value)}
+              placeholder="Caption"
+            />
+            <button
+              type="button"
+              onClick={() => setGallery((list) => list.filter((_, j) => j !== i))}
+            >
+              Remove
+            </button>
+          </div>
+        ))}
+        <label>
+          Upload a new photo (under 5 MB)
+          <input type="file" accept="image/*" onChange={handleGalleryUpload} disabled={uploading} />
+        </label>
+        <button type="button" onClick={savePhotos} disabled={saving}>
+          {saving ? "Saving..." : "Save photos"}
+        </button>
+      </div>
+
+      <div className="editor-block">
+        <h3>Project photo</h3>
+        <img src={projectPhoto} alt="" className="editor-photo-large" />
+        <label>
+          Upload a new project photo (under 5 MB)
+          <input type="file" accept="image/*" onChange={handleProjectUpload} disabled={uploading} />
+        </label>
+        <div>
+          <button type="button" onClick={() => setProjectPhoto(DEFAULT_PROJECT_PHOTO)}>
+            Use the default photo
+          </button>{" "}
+          <button type="button" onClick={savePhotos} disabled={saving}>
+            {saving ? "Saving..." : "Save photos"}
+          </button>
+        </div>
+      </div>
+
+      {uploading && <p>Uploading...</p>}
+      {notice && <p className="admin-notice">{notice}</p>}
+    </section>
+  );
+}
+
+export default SiteEditor;

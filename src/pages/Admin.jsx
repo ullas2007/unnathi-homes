@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../supabaseClient";
+import SiteEditor from "../components/SiteEditor";
 
 const STATUSES = ["New", "Contacted", "Quoted"];
 
@@ -253,6 +254,8 @@ function Admin() {
             );
           })}
         </div>
+
+        <SiteEditor />
       </div>
     </div>
   );

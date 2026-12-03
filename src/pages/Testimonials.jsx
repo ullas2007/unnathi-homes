@@ -1,8 +1,30 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../supabaseClient";
+import { useSiteContent, parseList } from "../siteContent";
+
+const DEFAULT_REVIEWS = [
+  {
+    name: "Prakash",
+    place: "Hassan",
+    text: "Unnathi Homes built our G+1 house from foundation to finishing. The work was clean, the team was polite, and they finished on time.",
+  },
+  {
+    name: "Saraswathi",
+    place: "Bengaluru",
+    text: "They explained every stage clearly and used good quality materials. We are happy with our new home.",
+  },
+  {
+    name: "Mahantesh",
+    place: "Tiptur",
+    text: "From plan to handover, everything was transparent. No hidden costs, and the finishing is very good.",
+  },
+];
 
 function Testimonials() {
+  const content = useSiteContent();
+  const reviews = parseList(content?.reviews, DEFAULT_REVIEWS);
+
   const [name, setName] = useState("");
   const [place, setPlace] = useState("");
   const [feedback, setFeedback] = useState("");
@@ -49,42 +71,16 @@ function Testimonials() {
       <h1>Testimonials</h1>
 
       <div className="reviews">
-        <article className="review-card">
-          <p className="review-quote">“</p>
-          <p>
-            "Unnathi Homes built our G+1 house from foundation to finishing.
-            The work was clean, the team was polite, and they finished on
-            time."
-          </p>
-          <div className="review-head">
-            <span className="review-avatar">P</span>
-            <p className="reviewer">Prakash, Hassan</p>
-          </div>
-        </article>
-
-        <article className="review-card">
-          <p className="review-quote">“</p>
-          <p>
-            "They explained every stage clearly and used good quality
-            materials. We are happy with our new home."
-          </p>
-          <div className="review-head">
-            <span className="review-avatar">S</span>
-            <p className="reviewer">Saraswathi, Bengaluru</p>
-          </div>
-        </article>
-
-        <article className="review-card">
-          <p className="review-quote">“</p>
-          <p>
-            "From plan to handover, everything was transparent. No hidden
-            costs, and the finishing is very good."
-          </p>
-          <div className="review-head">
-            <span className="review-avatar">M</span>
-            <p className="reviewer">Mahantesh, Tiptur</p>
-          </div>
-        </article>
+        {reviews.map((review, i) => (
+          <article className="review-card" key={review.name + i}>
+            <p className="review-quote">“</p>
+            <p>“{review.text}”</p>
+            <div className="review-head">
+              <span className="review-avatar">{(review.name || "?").charAt(0).toUpperCase()}</span>
+              <p className="reviewer">{review.name}{review.place ? `, ${review.place}` : ""}</p>
+            </div>
+          </article>
+        ))}
       </div>
 
       <p>
