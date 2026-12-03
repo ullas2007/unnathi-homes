@@ -133,3 +133,13 @@ main > div > section:not(.hero-full):not(.photos):not(.process):not(.cta) {
   font-size: 0.85rem;
 }
 
+/* Mobile hero: the text block below the photo gets a navy gradient and an
+   amber top edge instead of a flat navy block. Desktop is untouched. */
+@media (max-width: 600px) {
+  .hero-overlay {
+    background: linear-gradient(180deg, #0a1740 0%, #1b2a8c 100%);
+    border-top: 3px solid #f59e0b;
+    padding: 2rem 1.5rem 2.5rem;
+  }
+}
+

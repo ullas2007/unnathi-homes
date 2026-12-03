@@ -5,7 +5,6 @@ function About() {
     <div>
       <section className="about-card">
         <h1>About Us</h1>
-        <img src="/hero.jpg" alt="Completed home built by Unnathi Homes" className="page-photo" loading="lazy" />
         <p>
           Unnathi Homes is a construction company based in
           Tiptur, building across Tumkur district, Bengaluru and
