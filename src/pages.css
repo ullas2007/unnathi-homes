@@ -449,3 +449,87 @@ footer .footer-bottom {
   }
 }
 
+
+/* ---------- Hamburger menu on mobile ---------- */
+/* The toggle is hidden on desktop; it only appears at phone widths. */
+.nav-toggle {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .nav-toggle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    margin-left: auto;
+    padding: 10px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+  }
+
+  .nav-toggle span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: #1b2a8c;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+
+  /* Turn the three lines into an X while the menu is open. */
+  .nav-toggle.open span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .nav-toggle.open span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .nav-toggle.open span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  /* Hide the page links (and the Call pill, which lives inside them)
+     until the hamburger is tapped. */
+  .navbar .nav-links {
+    display: none;
+  }
+
+  .navbar .nav-links.open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 0.25rem 0 0.75rem;
+    background: #f7f3eb;
+    border-bottom: 1px solid #e5e0d5;
+    box-shadow: 0 12px 24px rgba(10, 23, 64, 0.14);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .navbar .nav-links.open a {
+    display: block;
+    padding: 0.8rem 1.5rem;
+    border-bottom: 1px solid #ece7db;
+  }
+
+  .navbar .nav-links.open a.active {
+    border-bottom-color: #ece7db;
+    box-shadow: inset 3px 0 0 #f59e0b;
+  }
+
+  .navbar .nav-links.open .nav-call {
+    margin: 0.75rem 1.5rem 0.25rem;
+    text-align: center;
+    border-bottom: none;
+  }
+}
