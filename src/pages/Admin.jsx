@@ -3,12 +3,14 @@ import { supabase } from "../supabaseClient";
 import SiteEditor from "../components/SiteEditor";
 
 const STATUSES = ["New", "Contacted", "Quoted"];
+const FEEDBACK_STATUSES = ["New", "Contacted"];
 
 function Admin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [user, setUser] = useState(null);
   const [enquiries, setEnquiries] = useState([]);
+  const [feedbackList, setFeedbackList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -36,6 +38,7 @@ function Admin() {
   useEffect(() => {
     if (!user) return;
     loadEnquiries();
+    loadFeedback();
   }, [user]);
 
   async function loadEnquiries() {
@@ -48,6 +51,15 @@ function Admin() {
       return;
     }
     setEnquiries((data || []).slice().reverse());
+  }
+
+  async function loadFeedback() {
+    const { data, error } = await supabase.from("feedback").select("*");
+    if (error) {
+      setError("Could not load feedback: " + error.message);
+      return;
+    }
+    setFeedbackList((data || []).slice().reverse());
   }
 
   async function handleLogin(e) {
@@ -125,6 +137,20 @@ function Admin() {
     setEnquiries((list) => list.map((r) => (r.id === row.id ? { ...r, status } : r)));
   }
 
+  async function setFeedbackStatus(row, status) {
+    setNotice("");
+    if (!row.id) {
+      setNotice("This feedback has no ID yet.");
+      return;
+    }
+    const { error } = await supabase.from("feedback").update({ status }).eq("id", row.id);
+    if (error) {
+      setNotice("Could not update status: " + error.message);
+      return;
+    }
+    setFeedbackList((list) => list.map((r) => (r.id === row.id ? { ...r, status } : r)));
+  }
+
   if (recoveryMode) {
     return (
       <div className="admin-page admin-login">
@@ -197,7 +223,7 @@ function Admin() {
             <p className="admin-header-email">Logged in as {user.email}</p>
           </div>
           <div className="admin-header-actions">
-            <button type="button" className="admin-header-btn" onClick={loadEnquiries}>Refresh</button>
+            <button type="button" className="admin-header-btn" onClick={() => { loadEnquiries(); loadFeedback(); }}>Refresh</button>
             <button type="button" className="admin-header-btn" onClick={handleLogout}>Log Out</button>
           </div>
         </div>
@@ -245,6 +271,38 @@ function Admin() {
                       className={status === s ? "admin-status-btn admin-status-btn-active" : "admin-status-btn"}
                       disabled={status === s}
                       onClick={() => setStatus(row, s)}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <h2 className="admin-section-title">Feedback ({feedbackList.length})</h2>
+        {!loading && feedbackList.length === 0 && <p className="admin-empty">No feedback yet.</p>}
+
+        <div className="admin-grid">
+          {feedbackList.map((row, i) => {
+            const status = row.status || "New";
+            return (
+              <article className="admin-card" key={row.id || i}>
+                <div className="admin-card-top">
+                  <h3>{row.name || "No name"}</h3>
+                  <span className={`admin-status admin-status-${status.toLowerCase()}`}>{status}</span>
+                </div>
+                {row.place ? <p className="admin-card-contact">{row.place}</p> : null}
+                {row.message ? <p className="admin-card-message">{row.message}</p> : null}
+                <div className="admin-status-btns">
+                  {FEEDBACK_STATUSES.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      className={status === s ? "admin-status-btn admin-status-btn-active" : "admin-status-btn"}
+                      disabled={status === s}
+                      onClick={() => setFeedbackStatus(row, s)}
                     >
                       {s}
                     </button>

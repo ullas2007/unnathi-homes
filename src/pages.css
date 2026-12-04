@@ -533,3 +533,9 @@ footer .footer-bottom {
     border-bottom: none;
   }
 }
+
+/* ---------- Admin: section title inside the dashboard body ---------- */
+.admin-section-title {
+  font-size: 1.4rem;
+  margin: 2rem 0 1rem;
+}

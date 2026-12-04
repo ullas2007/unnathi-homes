@@ -48,12 +48,10 @@ function Testimonials() {
       return;
     }
     setSending(true);
-    const { error } = await supabase.from("enquiries").insert([
+    const { error } = await supabase.from("feedback").insert([
       {
         name: name.trim(),
-        phone: "",
         place: place.trim(),
-        type: "Feedback",
         message: feedback.trim(),
       },
     ]);
